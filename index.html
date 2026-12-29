@@ -1,0 +1,78 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>תדלוק מחנה טוקיו</title>
+<meta name="claude:search" content="Hebrew phone planner for a training camp in Tokyo. An athlete enters body weight, picks fatigue, food style and budget, and sees rice-spoon portions for each meal, the camp week, and nearby places to eat.">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14261f;--soft:#5a6b64;--line:#d8e1dc;--a:#0d6b58;--c:#e8a317;--p:#c4475a;--v:#4f9a45;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1815;--card:#172521;--ink:#e9f3ee;--soft:#a1b5ac;--line:#2a3d36;--a:#5ccbb0;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1815;--card:#172521;--ink:#e9f3ee;--soft:#a1b5ac;--line:#2a3d36;--a:#5ccbb0;color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding:12px 14px calc(90px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto}
+h1{font-size:22px}h2{font-size:17px}button,input{font:inherit;color:inherit}button{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:4px 10px;flex:1}
+button.on{background:var(--a);color:var(--bg);border-color:var(--a)}.row{display:flex;gap:6px;margin-top:8px;align-items:center}.scroll{overflow-x:auto}.scroll button{flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px}.s{color:var(--soft);font-size:14px}
+.plate{width:64px;height:64px;border-radius:50%;flex:none;border:3px solid var(--line)}.big{font-size:20px;font-weight:800;color:var(--a)}
+nav{position:fixed;inset:auto 0 0;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+input{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:18px}a{color:var(--a);font-weight:700}ul{padding-inline-start:20px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline:6px 3px}.bar{height:10px;border-radius:5px;background:var(--c);margin-top:6px}</style></head><body><main id="m"></main><nav id="n"></nav>
+<script>
+// יעדי פחמימה (גרם לק"ג ליום): כאן משנים
+const T={two:4.5,one:3.75,oneEve:4.25,rest:3.25,eveBoost:.5};
+const D=[["5.1","ג׳","arr",T.oneEve,"הגעה · אימון 15:30–17:30"],["6.1","ד׳","two",T.two],["7.1","ה׳","one",T.oneEve],["8.1","ו׳","two",T.two],["9.1","ש׳","one",T.one],["10.1","א׳","rest",T.rest+T.eveBoost,"מנוחה"],["11.1","ב׳","two",T.two],["12.1","ג׳","one",T.one],["13.1","ד׳","one",T.one],["14.1","ה׳","rest",T.rest,"טיסה חזרה"]];
+const M={two:[["ארוחת בוקר","07:30",.25,"b"],["באימון הבוקר","9:30–13:00",.08,"s"],["צהריים","13:30",.25,"m"],["לפני אימון","14:45",.1,"s"],["באימון ואחריו","15:30–18:30",.07,"s"],["ערב","19:15",.25,"d"]],
+one:[["ארוחת בוקר","07:30",.28,"b"],["באימון","9:30–13:00",.08,"s"],["צהריים","13:30",.28,"m"],["נשנוש","16:30",.1,"s"],["ערב","19:15",.26,"d"]],
+arr:[["בוקר / טיסה","",.2,"b"],["צהריים","12:30",.25,"m"],["לפני אימון","14:30",.12,"s"],["באימון ואחריו","15:30–17:30",.08,"s"],["ערב","18:30",.35,"d"]],
+rest:[["ארוחת בוקר","עד 9:00",.3,"b"],["צהריים","13:00",.3,"m"],["נשנוש","16:30",.1,"s"],["ערב","19:00",.3,"d"]]};
+// שם, אזור, סגנון, תקציב, דירוג, מדרגים, שעות, מה להזמין
+const P=[["Saizeriya, אקבאנה מערב","h","w",2,3.6,491,"10:00–23:00","פסטה ברוטב עגבניות, עוף ואורז","サイゼリヤ 赤羽西口"],
+["Ootoya, אקבאנה","h","j",2,3.6,437,"10:00–23:00","ארוחת עוף או דג צלוי עם אורז גדול","大戸屋 赤羽東口"],
+["Otoro Kitchen (טונה)","h","j",2,4.2,69,"11:30–14:30, 17:00–23:00","טונה צרובה או מבושלת עם אורז. בימי אימון בלי דג נא","オートロキッチン 赤羽"],
+["Udon Uzumaki","h","j",3,3.8,243,"11:30–15:00, 17:00–23:00 (סופ״ש ברצף)","אודון קארי או אודון בשר","Udon Dining Uzumaki Akabane"],
+["Sushi Kazu","h","j",3,3.9,379,"מ-16:00 (סופ״ש מ-12:00)","ביום מנוחה: סושי. ביום אימון: מנות מבושלות ואורז","Sushi Kazu Akabane"],
+["Moia (קוריאני)","t","w",2,4.3,61,"11:00–22:00","ביבימבאפ בולגוגי","モイア 本蓮沼"],
+["Kibarashi","t","j",2,4.2,35,"11:30–14:00, 17:00–20:00 · סגור א׳, ב׳","ארוחת פורק ג׳ינג׳ר עם אורז (עדיף על טיגון)","きばらし 西が丘"],
+["Kazeya","t","j",3,4.3,48,"11:30–13:30, 17:30–23:00 · ב׳ ערב בלבד, א׳ סגור","ארוחת דג עם אורז וסלט","かぜや 蓮沼町"]];
+const R=ja=>ja;
+const X={
+"Saizeriya":["רשת איטלקית זולה ומשפחתית: פסטות, פיצה, עוף וסלטים. מזמינים לבד (QR או טופס). רועש ונוח לקבוצה.","サイゼリヤ パスタ","ab r d"],
+"Ootoya":["רשת של אוכל ביתי יפני: מגשי ארוחה עם אורז, מרק ותוספות. רגוע ומסודר.","大戸屋 定食","ab r s"],
+"Otoro":["מסעדה קטנה שמתמחה בטונה, בסגנון איזקאיה. נקייה ומרווחת לפי מבקרים.","マグロ 定食","ab c w"],
+"Udon":["אטריות אודון עבות במרק או בקארי. מקום קטן ושקט בשתי קומות, יש תפריט באנגלית.","カレーうどん","ab u e"],
+"Sushi":["סושי ומנות איזקאיה. מקום קטן, לפעמים רועש. כדאי להזמין מקום ולוודא מחירים.","寿司 盛り合わせ","c w p"],
+"Moia":["בית קפה ומסעדה קוריאנית ביתית: ביבימבאפ ובשר מוקפץ. מנות נדיבות, השירות עלול להיות איטי.","ビビンバ","ab h d"],
+"Kibarashi":["מסעדת שכונה זעירה של ארוחות מגש. טבח אחד, לכן לקבוצה עלולה להיות המתנה ארוכה.","生姜焼き定食","ab r s"],
+"Kazeya":["מסעדה זוגית חמימה: ארוחות דגים ומטוגנים בצהריים, איזקאיה בערב.","焼き魚定食","ab r c"]};
+const J={a:["ご飯大盛りでお願いします","אורז גדול, בבקשה"],b:["ご飯のおかわりはできますか","אפשר תוספת אורז?"],r:["揚げ物ではなく焼いたものはありますか","יש משהו צלוי במקום מטוגן?"],d:["ドレッシングは別にしてください","רוטב הסלט בצד"],s:["ソースは別にしてください","רוטב המנה בצד"],c:["生魚ではなく火を通した料理はありますか","יש מנה מבושלת במקום דג נא?"],w:["わさび抜きでお願いします","בלי ווסאבי"],u:["うどん大盛りでお願いします","מנת אודון גדולה"],e:["英語のメニューはありますか","יש תפריט באנגלית?"],p:["これはいくらですか","כמה זה עולה?"],h:["辛くしないでください","לא חריף, בבקשה"]};
+const g=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let w=g("w",0),tab="t",now=new Date(),i=Math.max(0,D.findIndex(d=>d[0]==now.getDate()+"."+(now.getMonth()+1)&&now.getFullYear()==2027)),st="w",bu=2,area="h",F=g("f",{}),edit=!w;
+const btn=(on,k,v,t)=>`<button class="${on?"on":""}" aria-pressed="${!!on}" data-k="${k}" data-v="${v}">${t}</button>`;
+const spoons=d=>Math.round(w*d[3]/5);
+const mana=n=>Math.round(n/3*2)/2,LV=t=>({two:"גבוהה",one:"בינונית"}[t]||"מתונה"),ML=n=>{const r=n*5/w;return r>=1.1?"גבוהה":r>=.8?"בינונית":"מתונה"};
+const q=(n,size)=>Math.max(.5,Math.round(n/size*2)/2);
+function carbs(type,n){const o=type=="s"?[["בננות",4.5],["אוניגירי",8],["פרוסות לחם",5],["חופנים של בייגלה",3],["חטיפי אנרגיה",5]]:type=="b"?[["פרוסות לחם (אפשר עם ריבה או דבש)",5],["לחמניות",6],["מנות קורנפלקס או שיבולת שועל (קערה קטנה)",5],["בננות",4.5]]:st=="w"?[["צלחות פסטה",16],["פרוסות לחם",5],["תפוחי אדמה בינוניים",5]]:[["קערות אורז",10],["אוניגירי",8],["מנות אודון",10]];
+ return `<p class="s">בחרו אחת, או חצי משתיים:</p><ul>${o.map(([t,z])=>`<li>${q(n,z)} ${t}</li>`).join("")}${type=="b"?"":`<li>${n} כפות אורז</li>`}</ul>${type=="b"?'<p class="s">ארוחת הבוקר במלון בסגנון יפני. לחם, גבינה, טונה ויוגורט כדאי לקנות ערב קודם בסופר או בחנות נוחות ולשמור במקרר.</p>':""}`}
+function protein(type){const n=Math.max(1,Math.round(w*1.6/10*(type=="s"?.1:.3)));
+ const o=type=="s"?[["גביעי יוגורט יווני",1],["אריזות משקה חלבון",2]]:type=="b"?[["ביצים",2/3],["גביעי יוגורט יווני",1],["שקיות או קופסאות טונה קטנות",1],["פרוסות גבינה",1/3]]:[["חלקים בגודל חצי כף יד של עוף או דג",1],["אריזות סלט עוף מחנות נוחות",3],["שקיות טונה",1]];
+ return `<p><b>${n} מנות חלבון</b></p><ul>${o.map(([t,z])=>`<li>${q(n,z)} ${t}</li>`).join("")}</ul>`}
+const legend=(type,d)=>{const c=type=="s"?100:type=="sp"?70:d[2]=="two"?50:d[2]=="rest"?30:40,p=type=="s"?0:type=="sp"?30:25;return `<div class="s">${[["--c","פחמימה",c],["--p","חלבון",p],["--v","ירקות",100-c-p]].filter(x=>x[2]).map(x=>`<span class="dot" style="background:var(${x[0]})"></span>${x[1]} ${x[2]}% `).join("")}</div>`};
+function plate(type,d){const c=type=="s"?100:type=="sp"?70:d[2]=="two"?50:d[2]=="rest"?30:40,p=type=="s"?0:type=="sp"?30:25;return `<div class="plate" role="img" aria-label="פחמימה ${c}%, חלבון ${p}%, ירקות ${100-c-p}%" style="background:conic-gradient(var(--c) 0 ${c}%,var(--p) 0 ${c+p}%,var(--v) 0)"></div>`}
+function today(){const d=D[i],f=F[d[0]];let h=`<div class="row scroll">${D.map((x,j)=>btn(i==j,"i",j,x[0]+" "+x[1])).join("")}</div>
+<div class="row"><span class="s">עייפות:</span>${["רגילה","בינונית","גבוהה"].map((t,j)=>btn(f===j,"f",j,t)).join("")}</div>
+<div class="row">${btn(st=="w","st","w","אוכל מוכר")}${btn(st=="j","st","j","יפני")}</div>
+<div class="row">${["חנות נוחות / סופר","רשת / זול","מסעדה"].map((t,j)=>btn(bu==j+1,"bu",j+1,t)).join("")}</div>
+<p class="card"><b>${d[4]||(d[2]=="two"?"יום כפול":"אימון בוקר")}</b> · כמות פחמימה ${LV(d[2])} להיום (${mana(spoons(d))} מנות)${f===2?"<br>עייפות גבוהה: נוספה קצת יותר ממנת פחמימה אחרי האימון. כדאי לעדכן את הצוות.":""}${D[i+1]?.[2]=="two"?"<br>מחר יום כפול: לא מוותרים על הפחמימה בערב.":""}</p>`;
+ let done=false;for(const [name,time,sh,type] of M[d[2]]){let n=Math.round(spoons(d)*sh);if(f===2&&!done&&(name.includes("ואחריו")||(d[2]!="two"&&name=="צהריים"))){n+=4;done=true}
+ const kind=type!="s"?type:name.includes("ואחריו")||name=="נשנוש"?"sp":"s";
+ h+=`<div class="card"><div class="row" style="margin:0">${plate(kind,d)}<div><h2>${name} <span class="s">${time}</span></h2><div class="big">${mana(n)} מנות פחמימה</div><div class="s">כמות ${ML(n)} לארוחה</div>${legend(kind,d)}</div></div>${carbs(type,n)}${kind=="s"?"":(name.includes("ואחריו")?'<p class="s">חלבון רק אחרי האימון:</p>':"")+protein(type)}${type=="d"?'<p class="s">כאן הזמן לירקות: רבע עד שליש צלחת.</p>':kind=="s"?'<p class="s">רק פחמימה. בלי חלבון ובלי ירקות סביב אימון.</p>':""}</div>`}
+ return h+'<p class="s">מנת פחמימה = 3 כפות. כף = כף אוכל שטוחה של אורז מבושל. מנת חלבון = למשל חצי כף יד של עוף או דג. הכמויות הן הערכה.</p>'}
+function week(){return D.map((d,j)=>`<div class="card"><div class="row" style="margin:0"><h2 style="flex:2">${d[0]} יום ${d[1]}</h2>${btn(0,"go",j,"לתפריט")}</div><p class="s">${d[4]||(d[2]=="two"?"שני אימונים":"אימון בוקר")}</p><div class="bar" style="width:${d[3]/6*100}%"></div><p>כמות ${LV(d[2])} (${mana(spoons(d))} מנות) · בערב ${mana(Math.round(spoons(d)*M[d[2]].at(-1)[2]))} מנות</p></div>`).join("")}
+function places(){const L=P.filter(p=>p[1]==area&&p[2]==st&&p[3]==bu);const all=P.filter(p=>p[1]==area);
+ const card=p=>{const x=X[Object.keys(X).find(k=>p[0].startsWith(k))];return `<div class="card"><h2>${p[0]}</h2><p>${x[0]}</p><p>★ ${p[4]} <span class="s">(${p[5]} מדרגים, Google, 23.12.2026) · ${p[3]==2?"כ-¥800–1,500":"כ-¥1,500–3,000"} (הערכה)</span></p><p class="s">${p[6]}</p><p><b>מומלץ:</b> ${p[7]}</p><p><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(x[1])}">תמונות של מנה כזו</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p[8])}">המסעדה במפה</a></p><details><summary>משפטים להראות למלצר</summary>${x[2].replace(/ /g,"").split("").map(k=>`<p lang="ja" dir="ltr">${J[k][0]}</p><p class="s">${J[k][1]}</p>`).join("")}</details></div>`};
+ return `<div class="row">${btn(area=="h","area","h","ליד המלון")}${btn(area=="t","area","t","ליד האולם")}</div><div class="row">${btn(st=="w","st","w","מוכר")}${btn(st=="j","st","j","יפני")}</div><div class="row">${[1,2,3].map(j=>btn(bu==j,"bu",j,["חנות נוחות","זול","מסעדה"][j-1])).join("")}</div>`+
+ (area=="t"?'<p class="card">לפי לוח ההסעות, בין האימונים חוזרים למלון. לפני בחירה ליד האולם בדקו איך חוזרים.</p>':"")+
+ (bu==1?`<div class="card"><h2>7-Eleven / Lawson / FamilyMart</h2><p>אוניגירי, סלט עוף (サラダチキン), בננה, יוגורט.</p><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("コンビニ "+(area=="h"?"赤羽駅":"本蓮沼駅"))}">חנויות במפה</a></div>`:L.length?L.map(card).join(""):'<p class="card">אין התאמה מדויקת. אלה כל האפשרויות באזור:</p>'+all.map(card).join(""))+
+ ""}
+function draw(){document.getElementById("n").innerHTML=btn(tab=="t","tab","t","היום")+btn(tab=="w","tab","w","השבוע")+btn(tab=="p","tab","p","איפה אוכלים");
+ document.getElementById("m").innerHTML=`<div class="row" style="margin:0"><h1 style="flex:1">תדלוק מחנה טוקיו</h1>${w?`<button style="flex:none" data-k="edit" data-v="1">${w} ק״ג</button>`:""}</div>`+(edit?'<div class="card"><label for="kg">משקל גוף בק״ג (נשמר רק בטלפון שלך)</label><input id="kg" type="number" inputmode="decimal"><div class="row"><button class="on" data-k="save" data-v="1">שמירה</button></div><p class="s" id="err"></p></div>':tab=="t"?today():tab=="w"?week():places())}
+document.body.onclick=e=>{const b=e.target.closest("button");if(!b)return;const{k,v}=b.dataset;
+ if(k=="save"){const x=+document.getElementById("kg").value;if(!(x>=30&&x<=130)){document.getElementById("err").textContent="יש להזין משקל בין 30 ל-130";return}w=x;put("w",x);edit=false}
+ if(k=="edit")edit=true;if(k=="tab")tab=v;if(k=="i")i=+v;if(k=="go"){i=+v;tab="t"}if(k=="st")st=v;if(k=="bu")bu=+v;if(k=="area")area=v;if(k=="f"){F[D[i][0]]=+v;put("f",F)}
+ draw()};
+draw();
+</script></body></html>
